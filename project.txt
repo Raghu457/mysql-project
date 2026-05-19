@@ -1,0 +1,500 @@
+mysql> create database bookmyshow;
+Query OK, 1 row affected (0.12 sec)
+
+mysql> use bookmyshow;
+Database changed
+mysql> CREATE TABLE users (
+    ->     user_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     user_name VARCHAR(50),
+    ->     email VARCHAR(100),
+    ->     phone VARCHAR(15),
+    ->     city VARCHAR(50)
+    -> );
+Query OK, 0 rows affected (0.16 sec)
+
+mysql> INSERT INTO users (user_name, email, phone, city) VALUES
+    -> ('Ravi Kumar', 'ravi@gmail.com', '9876543210', 'Hyderabad'),
+    -> ('Sneha Reddy', 'sneha@gmail.com', '9123456780', 'Vijayawada'),
+    -> ('Arjun Rao', 'arjun@gmail.com', '9988776655', 'Visakhapatnam'),
+    -> ('Priya Sharma', 'priya@gmail.com', '9090909090', 'Chennai');
+Query OK, 4 rows affected (0.03 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> CREATE TABLE movies (
+    ->     movie_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     movie_name VARCHAR(100),
+    ->     language VARCHAR(30),
+    ->     genre VARCHAR(30),
+    ->     duration INT,
+    ->     rating DECIMAL(2,1)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql> INSERT INTO movies (movie_name, language, genre, duration, rating) VALUES
+    -> ('Pushpa 2', 'Telugu', 'Action', 180, 8.5),
+    -> ('Leo', 'Tamil', 'Action', 165, 8.1),
+    -> ('Salaar', 'Telugu', 'Action', 175, 8.7),
+    -> ('Jawan', 'Hindi', 'Thriller', 170, 8.0);
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> CREATE TABLE theaters (
+    ->     theater_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     theater_name VARCHAR(100),
+    ->     city VARCHAR(50),
+    ->     total_screens INT
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql> INSERT INTO theaters (theater_name, city, total_screens) VALUES
+    -> ('PVR Cinemas', 'Hyderabad', 5),
+    -> ('INOX', 'Vijayawada', 4),
+    -> ('Asian Cinemas', 'Visakhapatnam', 6),
+    -> ('Cinepolis', 'Chennai', 5);
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> CREATE TABLE shows (
+    ->     show_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     movie_id INT,
+    ->     theater_id INT,
+    ->     show_date DATE,
+    ->     show_time TIME,
+    ->     ticket_price DECIMAL(6,2),
+    -> 
+    ->     FOREIGN KEY (movie_id) REFERENCES movies(movie_id),
+    ->     FOREIGN KEY (theater_id) REFERENCES theaters(theater_id)
+    -> );
+Query OK, 0 rows affected (0.09 sec)
+
+mysql> INSERT INTO shows (movie_id, theater_id, show_date, show_time, ticket_price) VALUES
+    -> (1, 1, '2026-05-20', '10:00:00', 250),
+    -> (2, 2, '2026-05-20', '01:00:00', 200),
+    -> (3, 3, '2026-05-21', '06:30:00', 300),
+    -> (4, 4, '2026-05-21', '09:00:00', 220);
+Query OK, 4 rows affected (0.04 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> CREATE TABLE bookings (
+    ->     booking_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     user_id INT,
+    ->     show_id INT,
+    ->     seats INT,
+    ->     booking_date DATE,
+    -> 
+    ->     FOREIGN KEY (user_id) REFERENCES users(user_id),
+    ->     FOREIGN KEY (show_id) REFERENCES shows(show_id)
+    -> );
+Query OK, 0 rows affected (0.10 sec)
+
+mysql> INSERT INTO bookings (user_id, show_id, seats, booking_date) VALUES
+    -> (1, 1, 2, '2026-05-18'),
+    -> (2, 2, 4, '2026-05-18'),
+    -> (3, 3, 3, '2026-05-19'),
+    -> (4, 4, 1, '2026-05-19');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> CREATE TABLE payments (
+    ->     payment_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     booking_id INT,
+    ->     amount DECIMAL(8,2),
+    ->     payment_method VARCHAR(30),
+    ->     payment_status VARCHAR(20),
+    -> 
+    ->     FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
+    -> );
+Query OK, 0 rows affected (0.10 sec)
+
+mysql> INSERT INTO payments (booking_id, amount, payment_method, payment_status) VALUES
+    -> (1, 500, 'UPI', 'Success'),
+    -> (2, 800, 'Credit Card', 'Success'),
+    -> (3, 900, 'Debit Card', 'Pending'),
+    -> (4, 220, 'Cash', 'Success');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> -- ========================================================================================
+mysql> 
+mysql> select * from users;
++---------+--------------+-----------------+------------+---------------+
+| user_id | user_name    | email           | phone      | city          |
++---------+--------------+-----------------+------------+---------------+
+|       1 | Ravi Kumar   | ravi@gmail.com  | 9876543210 | Hyderabad     |
+|       2 | Sneha Reddy  | sneha@gmail.com | 9123456780 | Vijayawada    |
+|       3 | Arjun Rao    | arjun@gmail.com | 9988776655 | Visakhapatnam |
+|       4 | Priya Sharma | priya@gmail.com | 9090909090 | Chennai       |
++---------+--------------+-----------------+------------+---------------+
+4 rows in set (0.07 sec)
+
+mysql> select * from movies;
++----------+------------+----------+----------+----------+--------+
+| movie_id | movie_name | language | genre    | duration | rating |
++----------+------------+----------+----------+----------+--------+
+|        1 | Pushpa 2   | Telugu   | Action   |      180 |    8.5 |
+|        2 | Leo        | Tamil    | Action   |      165 |    8.1 |
+|        3 | Salaar     | Telugu   | Action   |      175 |    8.7 |
+|        4 | Jawan      | Hindi    | Thriller |      170 |    8.0 |
++----------+------------+----------+----------+----------+--------+
+4 rows in set (0.03 sec)
+
+mysql> select * from theaters;
++------------+---------------+---------------+---------------+
+| theater_id | theater_name  | city          | total_screens |
++------------+---------------+---------------+---------------+
+|          1 | PVR Cinemas   | Hyderabad     |             5 |
+|          2 | INOX          | Vijayawada    |             4 |
+|          3 | Asian Cinemas | Visakhapatnam |             6 |
+|          4 | Cinepolis     | Chennai       |             5 |
++------------+---------------+---------------+---------------+
+4 rows in set (0.03 sec)
+
+mysql> select * from shows;
++---------+----------+------------+------------+-----------+--------------+
+| show_id | movie_id | theater_id | show_date  | show_time | ticket_price |
++---------+----------+------------+------------+-----------+--------------+
+|       1 |        1 |          1 | 2026-05-20 | 10:00:00  |       250.00 |
+|       2 |        2 |          2 | 2026-05-20 | 01:00:00  |       200.00 |
+|       3 |        3 |          3 | 2026-05-21 | 06:30:00  |       300.00 |
+|       4 |        4 |          4 | 2026-05-21 | 09:00:00  |       220.00 |
++---------+----------+------------+------------+-----------+--------------+
+4 rows in set (0.01 sec)
+
+mysql> select * from bookings;
++------------+---------+---------+-------+--------------+
+| booking_id | user_id | show_id | seats | booking_date |
++------------+---------+---------+-------+--------------+
+|          1 |       1 |       1 |     2 | 2026-05-18   |
+|          2 |       2 |       2 |     4 | 2026-05-18   |
+|          3 |       3 |       3 |     3 | 2026-05-19   |
+|          4 |       4 |       4 |     1 | 2026-05-19   |
++------------+---------+---------+-------+--------------+
+4 rows in set (0.00 sec)
+
+mysql> select * from bookings;
++------------+---------+---------+-------+--------------+
+| booking_id | user_id | show_id | seats | booking_date |
++------------+---------+---------+-------+--------------+
+|          1 |       1 |       1 |     2 | 2026-05-18   |
+|          2 |       2 |       2 |     4 | 2026-05-18   |
+|          3 |       3 |       3 |     3 | 2026-05-19   |
+|          4 |       4 |       4 |     1 | 2026-05-19   |
++------------+---------+---------+-------+--------------+
+4 rows in set (0.00 sec)
+
+mysql> select * from payments;
++------------+------------+--------+----------------+----------------+
+| payment_id | booking_id | amount | payment_method | payment_status |
++------------+------------+--------+----------------+----------------+
+|          1 |          1 | 500.00 | UPI            | Success        |
+|          2 |          2 | 800.00 | Credit Card    | Success        |
+|          3 |          3 | 900.00 | Debit Card     | Pending        |
+|          4 |          4 | 220.00 | Cash           | Success        |
++------------+------------+--------+----------------+----------------+
+4 rows in set (0.00 sec)
+
+mysql> -- Display all details of users who belong to Hyderabad city
+mysql> 
+mysql> select * from users where city='Hyderabad';
++---------+------------+----------------+------------+-----------+
+| user_id | user_name  | email          | phone      | city      |
++---------+------------+----------------+------------+-----------+
+|       1 | Ravi Kumar | ravi@gmail.com | 9876543210 | Hyderabad |
++---------+------------+----------------+------------+-----------+
+1 row in set (0.05 sec)
+
+mysql> select * from movies where rating>8;
++----------+------------+----------+--------+----------+--------+
+| movie_id | movie_name | language | genre  | duration | rating |
++----------+------------+----------+--------+----------+--------+
+|        1 | Pushpa 2   | Telugu   | Action |      180 |    8.5 |
+|        2 | Leo        | Tamil    | Action |      165 |    8.1 |
+|        3 | Salaar     | Telugu   | Action |      175 |    8.7 |
++----------+------------+----------+--------+----------+--------+
+3 rows in set (0.03 sec)
+
+mysql> -- 2)Show all movies whose rating is greater than 8.
+mysql> select movie_name,rating from movies where rating>8;
++------------+--------+
+| movie_name | rating |
++------------+--------+
+| Pushpa 2   |    8.5 |
+| Leo        |    8.1 |
+| Salaar     |    8.7 |
++------------+--------+
+3 rows in set (0.03 sec)
+
+mysql> -- 3)Display all shows whose ticket price is between 200 and 300.
+mysql> 
+mysql> select * from shows where ticket_price between 200 and 300;
++---------+----------+------------+------------+-----------+--------------+
+| show_id | movie_id | theater_id | show_date  | show_time | ticket_price |
++---------+----------+------------+------------+-----------+--------------+
+|       1 |        1 |          1 | 2026-05-20 | 10:00:00  |       250.00 |
+|       2 |        2 |          2 | 2026-05-20 | 01:00:00  |       200.00 |
+|       3 |        3 |          3 | 2026-05-21 | 06:30:00  |       300.00 |
+|       4 |        4 |          4 | 2026-05-21 | 09:00:00  |       220.00 |
++---------+----------+------------+------------+-----------+--------------+
+4 rows in set (0.03 sec)
+
+mysql> -- 4)Display users whose name starts with letter 'P'.
+mysql> 
+mysql> select user_id,user_name from users where user_name like 'P%';
++---------+--------------+
+| user_id | user_name    |
++---------+--------------+
+|       4 | Priya Sharma |
++---------+--------------+
+1 row in set (0.01 sec)
+
+mysql> -- 5)Show all payments that are not successful.
+mysql> select * from payments where payment_status!='success';
++------------+------------+--------+----------------+----------------+
+| payment_id | booking_id | amount | payment_method | payment_status |
++------------+------------+--------+----------------+----------------+
+|          3 |          3 | 900.00 | Debit Card     | Pending        |
++------------+------------+--------+----------------+----------------+
+1 row in set (0.00 sec)
+
+mysql> -- 6)Display all movies whose language is Telugu and genre is Action
+mysql> select movie_name,language from movies where language='Telugu';
++------------+----------+
+| movie_name | language |
++------------+----------+
+| Pushpa 2   | Telugu   |
+| Salaar     | Telugu   |
++------------+----------+
+2 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> -- SECTION - B
+mysql> 
+mysql> --
+mysql> -- 1)Find the total amount collected from all successful payments.
+mysql> 
+mysql> select payment_status,sum(amount) as total_amount from payments where payment_status='success';
++----------------+--------------+
+| payment_status | total_amount |
++----------------+--------------+
+| Success        |      1520.00 |
++----------------+--------------+
+1 row in set (0.04 sec)
+
+mysql> -- 2)Find the average ticket price of all shows.
+mysql> 
+mysql> select avg(ticket_price) as avg_ticket_price from shows;
++------------------+
+| avg_ticket_price |
++------------------+
+|       242.500000 |
++------------------+
+1 row in set (0.03 sec)
+
+mysql> -- 3)Display the highest rated movie.
+mysql> select movie_name,max(rating) from movies group by movie_name;
++------------+-------------+
+| movie_name | max(rating) |
++------------+-------------+
+| Pushpa 2   |         8.5 |
+| Leo        |         8.1 |
+| Salaar     |         8.7 |
+| Jawan      |         8.0 |
++------------+-------------+
+4 rows in set (0.04 sec)
+
+mysql> select movie_name,rating from movies order by rating desc limit 1;
++------------+--------+
+| movie_name | rating |
++------------+--------+
+| Salaar     |    8.7 |
++------------+--------+
+1 row in set (0.01 sec)
+
+mysql> 4)Count how many users are there in each city.
+mysql> 
+mysql> select city,count(*) as total_count from users group by city;
++---------------+-------------+
+| city          | total_count |
++---------------+-------------+
+| Hyderabad     |           1 |
+| Vijayawada    |           1 |
+| Visakhapatnam |           1 |
+| Chennai       |           1 |
++---------------+-------------+
+4 rows in set (0.00 sec)
+
+mysql> -- 5)Display cities having more than 1 theater.
+mysql> 
+mysql> select city,total_screens from theaters group by city having total_screen>1;
+mysql> select city,count(*) as total_count from theaters group by city having total_count>1;
+Empty set (0.00 sec)
+
+mysql> -- 6)Display movies in descending order based on rating.
+mysql> select movie_name,rating from movies order by rating desc;
++------------+--------+
+| movie_name | rating |
++------------+--------+
+| Salaar     |    8.7 |
+| Pushpa 2   |    8.5 |
+| Leo        |    8.1 |
+| Jawan      |    8.0 |
++------------+--------+
+4 rows in set (0.00 sec)
+
+mysql> --  Section - C
+mysql> 
+mysql> --
+mysql> --  1)Display user names along with their booked seats.
+mysql> 
+mysql> select u.user_name,b.seats from users u inner join bookings b on b.user_id=u.user_id;
++--------------+-------+
+| user_name    | seats |
++--------------+-------+
+| Ravi Kumar   |     2 |
+| Sneha Reddy  |     4 |
+| Arjun Rao    |     3 |
+| Priya Sharma |     1 |
++--------------+-------+
+4 rows in set (0.04 sec)
+
+mysql> --
+mysql> -- 2)Display movie names along with theater names.
+mysql> 
+mysql> SELECT m.movie_name, t.theater_name
+    -> FROM shows s
+    -> JOIN movies m
+    -> ON s.movie_id = m.movie_id
+    -> JOIN theaters t
+    -> ON s.theater_id = t.theater_id;
++------------+---------------+
+| movie_name | theater_name  |
++------------+---------------+
+| Pushpa 2   | PVR Cinemas   |
+| Leo        | INOX          |
+| Salaar     | Asian Cinemas |
+| Jawan      | Cinepolis     |
++------------+---------------+
+4 rows in set (0.00 sec)
+
+mysql> select m.movie_name,t.theater_name from shows s inner join movies m on m.movie_id=s.movie_id inner join theaters t on s.theater_id=t.theater_id;
++------------+---------------+
+| movie_name | theater_name  |
++------------+---------------+
+| Pushpa 2   | PVR Cinemas   |
+| Leo        | INOX          |
+| Salaar     | Asian Cinemas |
+| Jawan      | Cinepolis     |
++------------+---------------+
+4 rows in set (0.00 sec)
+
+mysql> -- 3)Display booking details with payment amount.
+mysql> 
+mysql> select b.booking_id,b.user_id,b.show_id,b.seats,b.booking_date,p.amount from bookings b inner join payments p on p.booking_id=b.booking_id;
++------------+---------+---------+-------+--------------+--------+
+| booking_id | user_id | show_id | seats | booking_date | amount |
++------------+---------+---------+-------+--------------+--------+
+|          1 |       1 |       1 |     2 | 2026-05-18   | 500.00 |
+|          2 |       2 |       2 |     4 | 2026-05-18   | 800.00 |
+|          3 |       3 |       3 |     3 | 2026-05-19   | 900.00 |
+|          4 |       4 |       4 |     1 | 2026-05-19   | 220.00 |
++------------+---------+---------+-------+--------------+--------+
+4 rows in set (0.01 sec)
+
+mysql> select movie_name from movies where rating=(select max(rating) from movies);
++------------+
+| movie_name |
++------------+
+| Salaar     |
++------------+
+1 row in set (0.03 sec)
+
+mysql> -- 5)Display users who booked more than 2 seats.
+mysql> 
+mysql> select u.user_id,b.seats from users u join bookings b on b.user_id=u.user_id;
++---------+-------+
+| user_id | seats |
++---------+-------+
+|       1 |     2 |
+|       2 |     4 |
+|       3 |     3 |
+|       4 |     1 |
++---------+-------+
+4 rows in set (0.00 sec)
+
+mysql> select u.user_name,b.seats from users u join bookings b on b.user_id=u.user_id;
++--------------+-------+
+| user_name    | seats |
++--------------+-------+
+| Ravi Kumar   |     2 |
+| Sneha Reddy  |     4 |
+| Arjun Rao    |     3 |
+| Priya Sharma |     1 |
++--------------+-------+
+4 rows in set (0.03 sec)
+
+mysql> select u.user_name,b.seats from users u join bookings b on b.user_id=u.user_id where seats>2;
++-------------+-------+
+| user_name   | seats |
++-------------+-------+
+| Sneha Reddy |     4 |
+| Arjun Rao   |     3 |
++-------------+-------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT user_name
+    -> FROM users
+    -> WHERE user_id IN (
+    ->     SELECT user_id
+    ->     FROM bookings
+    ->     WHERE seats > 2
+    -> );
++-------------+
+| user_name   |
++-------------+
+| Sneha Reddy |
+| Arjun Rao   |
++-------------+
+2 rows in set (0.01 sec)
+
+mysql> select user_name from users where user_id in (select user_id from bookings where seats>2);
++-------------+
+| user_name   |
++-------------+
+| Sneha Reddy |
+| Arjun Rao   |
++-------------+
+2 rows in set (0.00 sec)
+
+mysql> -- 6)Display theater names where ticket price is highest.
+mysql> 
+mysql> select theater_name from theaters where theater_id in (select theater_id from shows where ticket_price=(select max(ticket_price) from shows)); 
++---------------+
+| theater_name  |
++---------------+
+| Asian Cinemas |
++---------------+
+1 row in set (0.04 sec)
+
+
+
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| airasia            |
+| bookmyshow         |
+| da1                |
+| information_schema |
+| instagram_clone_db |
+| mysql              |
+| performance_schema |
+| pfs01              |
+| raghu              |
+| sql1               |
+| studentdb          |
+| sys                |
++--------------------+
+12 rows in set (0.06 sec)
+
+mysql> tee C:\mysql.\bookstore.txt
